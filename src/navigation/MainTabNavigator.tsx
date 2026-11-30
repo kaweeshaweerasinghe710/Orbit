@@ -1,0 +1,47 @@
+import React from 'react';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { Icon, IconName } from '../components';
+import { ProfileScreen } from '../features/profile/screens/ProfileScreen';
+import { FavouritesStackNavigator } from './FavouritesStackNavigator';
+import { HomeStackNavigator } from './HomeStackNavigator';
+import type { MainTabParamList } from './types';
+
+const Tab = createBottomTabNavigator<MainTabParamList>();
+
+type TabIconProps = { color: string; size: number };
+
+const tabIcon =
+  (name: IconName) =>
+  ({ color, size }: TabIconProps) =>
+    <Icon name={name} color={color} size={size} />;
+
+export function MainTabNavigator() {
+  return (
+    <Tab.Navigator>
+      
+      <Tab.Screen
+        name="HomeTab"
+        component={HomeStackNavigator}
+        options={{
+          title: 'Home',
+          headerShown: false,
+          tabBarIcon: tabIcon('home'),
+        }}
+      />
+      <Tab.Screen
+        name="FavouritesTab"
+        component={FavouritesStackNavigator}
+        options={{
+          title: 'Favourites',
+          headerShown: false,
+          tabBarIcon: tabIcon('heart'),
+        }}
+      />
+      <Tab.Screen
+        name="ProfileTab"
+        component={ProfileScreen}
+        options={{ title: 'Profile', tabBarIcon: tabIcon('user') }}
+      />
+    </Tab.Navigator>
+  );
+}
