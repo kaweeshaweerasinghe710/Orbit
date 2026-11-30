@@ -6,6 +6,11 @@ const esmPackages = [
   '(jest-)?react-native',
   '@react-native(-community)?',
   '@react-native-vector-icons',
+  'react-redux',
+  '@reduxjs/toolkit',
+  'immer',
+  'redux',
+  'reselect',
 ];
 
 module.exports = {
