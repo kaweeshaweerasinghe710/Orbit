@@ -1,6 +1,6 @@
 import { API_CONFIG } from '../../../config/api';
 import { spaceflightApi } from '../../../services/api/spaceflightApi';
-import type { ArticlesPage } from '../types';
+import type { Article, ArticlesPage } from '../types';
 
 
 export const getNextOffset = (
@@ -27,7 +27,13 @@ export const newsApi = spaceflightApi.injectEndpoints({
       }),
       providesTags: [{ type: 'Article', id: 'LIST' }],
     }),
+
+    // Details screen: fetched by ID so it never depends on list data
+    getArticleById: builder.query<Article, number>({
+      query: id => `articles/${id}/`,
+      providesTags: (_result, _error, id) => [{ type: 'Article', id }],
+    }),
   }),
 });
 
-export const { useGetArticlesInfiniteQuery } = newsApi;
+export const { useGetArticlesInfiniteQuery, useGetArticleByIdQuery } = newsApi;

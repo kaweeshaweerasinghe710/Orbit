@@ -4,6 +4,7 @@ import { AppText, Icon } from '../../../components';
 import { useTheme } from '../../../theme';
 import type { Article } from '../types';
 import { cleanText, formatPublishedDate } from '../utils/articles';
+import { FavouriteButton } from '../../favourites/components/FavouriteButton';
 import { ArticleImage } from './ArticleImage';
 
 type Props = {
@@ -12,7 +13,7 @@ type Props = {
 };
 
 // One article in the list. Memoised so FlatList only re-renders cards whose
- 
+// data changed when new pages are appended.
 export const ArticleCard = memo(function ArticleCardView({ article, onPress }: Props) {
   const theme = useTheme();
   const title = cleanText(article.title);
@@ -36,7 +37,14 @@ export const ArticleCard = memo(function ArticleCardView({ article, onPress }: P
         },
       ]}
     >
-      <ArticleImage uri={article.image_url} style={styles.image} />
+      <View>
+        <ArticleImage uri={article.image_url} style={styles.image} />
+        <FavouriteButton
+          article={article}
+          variant="overlay"
+          style={[styles.favourite, { top: theme.spacing.sm, right: theme.spacing.sm }]}
+        />
+      </View>
       <View style={{ padding: theme.spacing.lg, gap: theme.spacing.sm }}>
         <View style={[styles.meta, { gap: theme.spacing.sm }]}>
           <View
@@ -79,5 +87,6 @@ const styles = StyleSheet.create({
   card: { flex: 1, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth },
   image: { width: '100%', aspectRatio: 16 / 9 },
   meta: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
+  favourite: { position: 'absolute' },
   chip: { flexDirection: 'row', alignItems: 'center', maxWidth: '70%' },
 });
