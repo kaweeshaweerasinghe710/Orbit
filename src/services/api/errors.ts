@@ -1,9 +1,5 @@
 import type { FetchBaseQueryError } from '@reduxjs/toolkit/query';
 
-/**
- * Accepts anything an RTK Query hook, `.unwrap()` or a thunk can throw:
- * FetchBaseQueryError, SerializedError, Error, or undefined.
- */
 type ApiError = unknown;
 
 const FALLBACK = 'Something went wrong. Please try again.';
@@ -49,8 +45,12 @@ export function getErrorMessage(error: ApiError): string {
   return messageFromBody(error) ?? FALLBACK;
 }
 
-/** True when the server rejected the credentials/token (401/403). */
+//True when the server rejected the credentials/token (401/403)
 export const isAuthError = (error: unknown): boolean =>
   isFetchBaseQueryError(error) &&
   (error.status === 401 || error.status === 403);
+
+// True when the requested resource does not exist (404)
+export const isNotFoundError = (error: unknown): boolean =>
+  isFetchBaseQueryError(error) && error.status === 404;
 

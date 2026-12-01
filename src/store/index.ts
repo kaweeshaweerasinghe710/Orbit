@@ -1,11 +1,13 @@
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
 import { setupListeners } from '@reduxjs/toolkit/query';
 import { authReducer } from '../features/auth/store/authSlice';
+import { favouritesReducer } from '../features/favourites/store/favouritesSlice';
 import { dummyJsonApi } from '../services/api/dummyJsonApi';
 import { spaceflightApi } from '../services/api/spaceflightApi';
 
 const rootReducer = combineReducers({
   auth: authReducer,
+  favourites: favouritesReducer,
   [spaceflightApi.reducerPath]: spaceflightApi.reducer,
   [dummyJsonApi.reducerPath]: dummyJsonApi.reducer,
 });
@@ -27,7 +29,7 @@ export function setupStore(preloadedState?: Partial<RootState>) {
 
 export const store = setupStore();
 
-// Enables refetchOnFocus / refetchOnReconnect behaviours in RTK Query.
+// Enables refetchOnFocus / refetchOnReconnect behaviours in RTK Query
 setupListeners(store.dispatch);
 
 export type AppStore = ReturnType<typeof setupStore>;
