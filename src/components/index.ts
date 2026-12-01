@@ -4,6 +4,7 @@ export { Button } from './Button';
 export { FormField } from './FormField';
 export { Icon } from './Icon';
 export type { IconName } from './Icon';
+export { LoadingView } from './LoadingView';
 export { Screen } from './Screen';
 export { StateView } from './StateView';
 export { TextField } from './TextField';
