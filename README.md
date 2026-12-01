@@ -1,4 +1,4 @@
-# 🪐 Orbit
+#  Orbit
 
 **Space news, one scroll at a time.** Orbit is a React Native discovery app: sign in, browse the latest spaceflight and astronomy articles in an endless feed, open any story for details, and save favourites that survive app restarts — even offline.
 
@@ -40,7 +40,6 @@ Built for **IN3210 Mobile Applications Development — Assignment 2**.
 | Android Studio | with Android SDK, an emulator (or a USB-debugging phone) |
 | `ANDROID_HOME` | set to your SDK folder, with `platform-tools` and `emulator` on `PATH` |
 
-Follow the official [React Native environment setup](https://reactnative.dev/docs/set-up-your-environment) (React Native CLI, Android) if any of these are missing.
 
 ### Install and run
 
@@ -184,9 +183,7 @@ The logic lives in [`useArticleFeed`](src/features/news/hooks/useArticleFeed.ts)
 
 ---
 
-## Testing
 
-```sh
 
 
 
