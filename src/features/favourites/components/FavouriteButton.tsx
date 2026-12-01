@@ -1,13 +1,13 @@
 import React, { useCallback } from 'react';
 import { Pressable, StyleProp, StyleSheet, ViewStyle } from 'react-native';
 import { Icon } from '../../../components';
-import type { Article } from '../../news/types';
+import type { ArticleSummary } from '../../news/types';
 import { useAppDispatch, useAppSelector } from '../../../store/hooks';
 import { useTheme } from '../../../theme';
 import { favouriteToggled, selectIsFavourite } from '../store/favouritesSlice';
 
 type Props = {
-  article: Article;
+  article: ArticleSummary;
   // "overlay" sits on top of an image, so it gets its own backdrop
   variant?: 'plain' | 'overlay';
   style?: StyleProp<ViewStyle>;

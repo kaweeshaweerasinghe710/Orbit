@@ -3,23 +3,22 @@ import {
   createSlice,
   PayloadAction,
 } from '@reduxjs/toolkit';
-import type { Article } from '../../news/types';
+import type { ArticleSummary } from '../../news/types';
 
-
-export type FavouriteArticle = Pick<
-  Article,
-  'id' | 'title' | 'image_url' | 'news_site' | 'summary' | 'published_at'
-> & {
+// A favourite keeps a snapshot of the card fields (incl. the URL), so the
+// Favourites tab and Details can render without a network connection.
+export type FavouriteArticle = ArticleSummary & {
   // ISO timestamp used to sort newest-saved first
   savedAt: string;
 };
 
 export const toFavourite = (
-  article: Article,
+  article: ArticleSummary,
   savedAt: string,
 ): FavouriteArticle => ({
   id: article.id,
   title: article.title,
+  url: article.url,
   image_url: article.image_url,
   news_site: article.news_site,
   summary: article.summary,
@@ -48,17 +47,31 @@ const favouritesSlice = createSlice({
         }
       },
       // The timestamp is created here, keeping the reducer pure.
-      prepare(article: Article) {
+      prepare(article: ArticleSummary) {
         return { payload: toFavourite(article, new Date().toISOString()) };
       },
     },
     favouriteRemoved(state, action: PayloadAction<number>) {
       adapter.removeOne(state, action.payload);
     },
+    // Loaded from storage after sign-in. Merges rather than replaces, so a
+    // favourite tapped in the moment before loading finished isn't lost.
+    favouritesHydrated(state, action: PayloadAction<FavouriteArticle[]>) {
+      adapter.addMany(state, action.payload);
+    },
+    // Signed out: forget this user's favourites in memory (storage is kept).
+    favouritesCleared(state) {
+      adapter.removeAll(state);
+    },
   },
 });
 
-export const { favouriteToggled, favouriteRemoved } = favouritesSlice.actions;
+export const {
+  favouriteToggled,
+  favouriteRemoved,
+  favouritesHydrated,
+  favouritesCleared,
+} = favouritesSlice.actions;
 export const favouritesReducer = favouritesSlice.reducer;
 
 type WithFavourites = { favourites: FavouritesState };

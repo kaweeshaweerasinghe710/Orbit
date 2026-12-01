@@ -1,9 +1,11 @@
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
 import { setupListeners } from '@reduxjs/toolkit/query';
 import { authReducer } from '../features/auth/store/authSlice';
+import { registerFavouritesListeners } from '../features/favourites/store/favouritesListeners';
 import { favouritesReducer } from '../features/favourites/store/favouritesSlice';
 import { dummyJsonApi } from '../services/api/dummyJsonApi';
 import { spaceflightApi } from '../services/api/spaceflightApi';
+import { listenerMiddleware, startAppListening } from './listenerMiddleware';
 
 const rootReducer = combineReducers({
   auth: authReducer,
@@ -20,12 +22,15 @@ export function setupStore(preloadedState?: Partial<RootState>) {
     reducer: rootReducer,
     preloadedState,
     middleware: getDefaultMiddleware =>
-      getDefaultMiddleware().concat(
-        spaceflightApi.middleware,
-        dummyJsonApi.middleware,
-      ),
+      getDefaultMiddleware()
+        // Listeners go first so they see every action, per the RTK docs
+        .prepend(listenerMiddleware.middleware)
+        .concat(spaceflightApi.middleware, dummyJsonApi.middleware),
   });
 }
+
+// Feature side effects registered once for the app's lifetime
+registerFavouritesListeners(startAppListening);
 
 export const store = setupStore();
 

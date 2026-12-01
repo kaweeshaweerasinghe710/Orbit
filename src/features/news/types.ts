@@ -17,6 +17,12 @@ export type Article = {
   featured: boolean;
 };
 
+
+export type ArticleSummary = Pick<
+  Article,
+  'id' | 'title' | 'url' | 'image_url' | 'news_site' | 'summary' | 'published_at'
+>;
+
 // Django-REST style paginated response
 export type Paginated<T> = {
   count: number;
