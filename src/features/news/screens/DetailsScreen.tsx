@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import {
   AppText,
+  Banner,
   Button,
   Icon,
   LoadingView,
@@ -16,21 +17,30 @@ import {
   StateView,
 } from '../../../components';
 import { FavouriteButton } from '../../favourites/components/FavouriteButton';
+import { selectFavouriteById } from '../../favourites/store/favouritesSlice';
 import type { DetailsScreenProps } from '../../../navigation/types';
 import { getErrorMessage, isNotFoundError } from '../../../services/api/errors';
+import { useAppSelector } from '../../../store/hooks';
 import { useTheme } from '../../../theme';
 import { useGetArticleByIdQuery } from '../api/newsApi';
 import { ArticleImage } from '../components/ArticleImage';
-import type { Article } from '../types';
+import type { Article, ArticleSummary } from '../types';
 import { cleanText, formatPublishedDate } from '../utils/articles';
 
 /** Details receives only the ID and loads its own data. */
 export function DetailsScreen({ route, navigation }: DetailsScreenProps) {
   const { id } = route.params;
-  const { data: article, error, isLoading, isError, isFetching, refetch } =
+  const { data, error, isLoading, isError, isFetching, refetch } =
     useGetArticleByIdQuery(id);
+  const saved = useAppSelector(state => selectFavouriteById(state, id));
 
-  // The favourite toggle lives in the header once the article has loaded.
+  const notFound = isNotFoundError(error);
+  // Offline (or server down) but this article is a favourite: show the saved
+  // copy instead of an error. A 404 means it's gone, so no fallback then
+  const showingSavedCopy = !data && isError && !notFound && saved !== undefined;
+  const article: DisplayArticle | undefined = data ?? (showingSavedCopy ? saved : undefined);
+
+  // The favourite toggle lives in the header once there is something to show
   useLayoutEffect(() => {
     navigation.setOptions({
       headerRight: article ? () => <FavouriteButton article={article} /> : undefined,
@@ -45,8 +55,7 @@ export function DetailsScreen({ route, navigation }: DetailsScreenProps) {
     );
   }
 
-  if (isError || !article) {
-    const notFound = isNotFoundError(error);
+  if (!article) {
     return (
       <Screen>
         <StateView
@@ -71,23 +80,33 @@ export function DetailsScreen({ route, navigation }: DetailsScreenProps) {
         article={article}
         refreshing={isFetching}
         onRefresh={refetch}
+        notice={
+          showingSavedCopy
+            ? `${getErrorMessage(error)} Showing your saved copy.`
+            : undefined
+        }
       />
     </Screen>
   );
 }
 
+// A full API article, or a saved favourite (which has no authors/featured)
+type DisplayArticle = ArticleSummary & Partial<Pick<Article, 'authors' | 'featured'>>;
+
 type ContentProps = {
-  article: Article;
+  article: DisplayArticle;
   refreshing: boolean;
   onRefresh: () => void;
+  //Shown above the content, e.g. when displaying the offline copy
+  notice?: string;
 };
 
-function ArticleContent({ article, refreshing, onRefresh }: ContentProps) {
+function ArticleContent({ article, refreshing, onRefresh, notice }: ContentProps) {
   const theme = useTheme();
   const title = cleanText(article.title);
   const summary = cleanText(article.summary);
   const date = formatPublishedDate(article.published_at);
-  const authors = article.authors.map(a => a.name).filter(Boolean).join(', ');
+  const authors = (article.authors ?? []).map(a => a.name).filter(Boolean).join(', ');
 
   const openOriginal = useCallback(async () => {
     try {
@@ -114,6 +133,7 @@ function ArticleContent({ article, refreshing, onRefresh }: ContentProps) {
       <ArticleImage uri={article.image_url} style={styles.hero} />
 
       <View style={{ padding: theme.spacing.xl, gap: theme.spacing.lg }}>
+        {notice ? <Banner tone="info" message={notice} testID="details-offline-notice" /> : null}
         <View style={[styles.row, { gap: theme.spacing.md }]}>
           <MetaItem icon="radio" text={article.news_site} />
           {date ? <MetaItem icon="calendar" text={date} /> : null}

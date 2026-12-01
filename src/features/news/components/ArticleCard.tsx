@@ -2,13 +2,13 @@ import React, { memo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText, Icon } from '../../../components';
 import { useTheme } from '../../../theme';
-import type { Article } from '../types';
+import type { ArticleSummary } from '../types';
 import { cleanText, formatPublishedDate } from '../utils/articles';
 import { FavouriteButton } from '../../favourites/components/FavouriteButton';
 import { ArticleImage } from './ArticleImage';
 
 type Props = {
-  article: Article;
+  article: ArticleSummary;
   onPress: (id: number) => void;
 };
 
