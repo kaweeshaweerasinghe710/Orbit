@@ -15,14 +15,14 @@ export function HeaderGreeting() {
   }
   return (
     <View
-      style={[styles.row, { gap: theme.spacing.sm }]}
+      style={[styles.row, { gap: theme.spacing.md }]}
       accessible
       accessibilityLabel={`Signed in as ${user.firstName} ${user.lastName}`}
     >
-      <AppText variant="label" testID="header-greeting">
+      <Avatar user={user} size={36} />
+      <AppText variant="heading" numberOfLines={1} testID="header-greeting">
         Hi, {user.firstName}
       </AppText>
-      <Avatar user={user} size={32} />
     </View>
   );
 }
