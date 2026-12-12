@@ -6,7 +6,7 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
-import { AppText, Icon, Screen } from '../../../components';
+import { AppText, Icon, Screen, ThemeToggleButton } from '../../../components';
 import { useTheme } from '../../../theme';
 
 type Props = {
@@ -36,7 +36,11 @@ export function AuthLayout({ title, subtitle, children, fullScreen }: Props) {
           {/* Caps the form width so it stays readable on tablets. */}
           <View style={[styles.inner, { gap: theme.spacing.lg }]}>
             <View style={{ gap: theme.spacing.xs }}>
-              <Icon name="globe" size={40} color={theme.colors.primary} />
+              {/* Auth screens have no header, so the theme toggle sits here. */}
+              <View style={styles.brandRow}>
+                <Icon name="globe" size={40} color={theme.colors.primary} />
+                <ThemeToggleButton />
+              </View>
               <AppText variant="title">{title}</AppText>
               <AppText muted>{subtitle}</AppText>
             </View>
@@ -52,4 +56,9 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { flexGrow: 1, justifyContent: 'center', alignItems: 'center' },
   inner: { width: '100%', maxWidth: 480 },
+  brandRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
 });
