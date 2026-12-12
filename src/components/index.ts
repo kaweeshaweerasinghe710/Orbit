@@ -10,3 +10,4 @@ export { StateView } from './StateView';
 export { TextField } from './TextField';
 export type { TextFieldProps } from './TextField';
 export { ThemeToggleButton } from './ThemeToggleButton';
+export { ConfirmDialog } from './ConfirmDialog';
