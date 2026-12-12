@@ -5,23 +5,30 @@
  */
 
 const palette = {
-  indigo500: '#5B5BD6',
-  indigo400: '#7C7CF0',
-  space900: '#0B1020',
-  space800: '#121933',
-  space700: '#1C2547',
-  space600: '#2A3560',
-  grey50: '#F7F8FC',
-  grey100: '#EEF0F7',
-  grey300: '#C9CEDD',
-  grey500: '#7A819A',
-  grey700: '#3D4357',
-  grey900: '#151826',
+  teal700: '#1F6F66',
+  teal300: '#6CC2B5',
+  tealInk: '#0E1F1C',
+  mist50: '#FBFCFB',
+  mist100: '#F3F5F4',
+  mist200: '#E7ECEA',
+  mist300: '#D3DAD7',
+  slate600: '#58625F',
+  slate300: '#9BA5A1',
+  ink900: '#1E2523',
+  chalk100: '#E3E7E5',
+  night950: '#121517',
+  night900: '#1A1E21',
+  night800: '#23282C',
+  night700: '#30373B',
   white: '#FFFFFF',
-  red500: '#E5484D',
-  red400: '#FF6369',
-  green500: '#30A46C',
-  amber500: '#F5A524',
+  black: '#000000',
+  red700: '#B4372F',
+  red300: '#F2867C',
+  green700: '#2B7A4B',
+  green400: '#4CC38A',
+  coral600: '#C8553D',
+  coral300: '#EE8A73',
+  coralInk: '#2A110B',
 } as const;
 
 export type ColorTokens = {
@@ -34,39 +41,52 @@ export type ColorTokens = {
   text: string;
   textMuted: string;
   danger: string;
+  onDanger: string;
   success: string;
   favourite: string;
+  onFavourite: string;
+  shadow: string;
+  scrim: string;
 };
 
 export const lightColors: ColorTokens = {
-  primary: palette.indigo500,
+  primary: palette.teal700,
   onPrimary: palette.white,
-  background: palette.grey50,
-  surface: palette.white,
-  surfaceAlt: palette.grey100,
-  border: palette.grey300,
-  text: palette.grey900,
-  textMuted: palette.grey500,
-  danger: palette.red500,
-  success: palette.green500,
-  favourite: palette.amber500,
+  background: palette.mist100,
+  surface: palette.mist50,
+  surfaceAlt: palette.mist200,
+  border: palette.mist300,
+  text: palette.ink900,
+  textMuted: palette.slate600,
+  danger: palette.red700,
+  onDanger: palette.white,
+  success: palette.green700,
+  favourite: palette.coral600,
+  onFavourite: palette.white,
+  shadow: palette.ink900,
+  scrim: 'rgba(30, 37, 35, 0.45)',
 };
 
 export const darkColors: ColorTokens = {
-  primary: palette.indigo400,
-  onPrimary: palette.white,
-  background: palette.space900,
-  surface: palette.space800,
-  surfaceAlt: palette.space700,
-  border: palette.space600,
-  text: palette.grey50,
-  textMuted: palette.grey300,
-  danger: palette.red400,
-  success: palette.green500,
-  favourite: palette.amber500,
+  primary: palette.teal300,
+ 
+  onPrimary: palette.tealInk,
+  background: palette.night950,
+  surface: palette.night900,
+  surfaceAlt: palette.night800,
+  border: palette.night700,
+  text: palette.chalk100,
+  textMuted: palette.slate300,
+  danger: palette.red300,
+  onDanger: palette.coralInk,
+  success: palette.green400,
+  favourite: palette.coral300,
+  onFavourite: palette.coralInk,
+  shadow: palette.black,
+  scrim: 'rgba(0, 0, 0, 0.6)',
 };
 
-/** 4-pt spacing scale. */
+
 export const spacing = {
   xxs: 2,
   xs: 4,
@@ -94,7 +114,6 @@ export const typography = {
 
 export type TypographyVariant = keyof typeof typography;
 
-/** Minimum touch target (Android 48dp ≥ iOS 44pt). */
 export const MIN_TOUCH_TARGET = 48;
 
 export const iconSize = {

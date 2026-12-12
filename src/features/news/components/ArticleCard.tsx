@@ -1,5 +1,5 @@
-import React, { memo } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import React, { memo, useState } from 'react';
+import { Platform, Pressable, StyleSheet, View, ViewStyle } from 'react-native';
 import { AppText, Icon } from '../../../components';
 import { useTheme } from '../../../theme';
 import type { ArticleSummary } from '../types';
@@ -21,26 +21,46 @@ export const ArticleCard = memo(function ArticleCardView({ article, onPress }: P
   const title = cleanText(article.title);
   const summary = cleanText(article.summary);
   const date = formatPublishedDate(article.published_at);
+  // Mouse hover (web / desktop); touch devices never fire it.
+  const [hovered, setHovered] = useState(false);
 
   return (
     <Pressable
       onPress={() => onPress(article.id)}
+      onHoverIn={() => setHovered(true)}
+      onHoverOut={() => setHovered(false)}
       accessibilityRole="button"
       accessibilityLabel={`${title}. ${article.news_site}, ${date}`}
       accessibilityHint="Opens the article details"
       testID={`article-card-${article.id}`}
       style={({ pressed }) => [
         styles.card,
+        webTransition,
         {
           backgroundColor: theme.colors.surface,
-          borderColor: theme.colors.border,
+          borderColor: hovered ? theme.colors.primary : theme.colors.border,
           borderRadius: theme.radius.lg,
-          opacity: pressed ? 0.9 : 1,
+          shadowColor: hovered ? theme.colors.primary : theme.colors.shadow,
+          shadowOpacity: hovered ? 0.3 : theme.dark ? 0.35 : 0.08,
+          shadowRadius: hovered ? 24 : 8,
+          shadowOffset: { width: 0, height: hovered ? 12 : 2 },
+          elevation: pressed ? 1 : 3,
+          transform: [
+            { translateY: hovered && !pressed ? -4 : 0 },
+            { scale: pressed ? 0.98 : 1 },
+          ],
         },
       ]}
     >
-      <View>
-        <ArticleImage uri={article.image_url} style={styles.image} />
+      <View style={styles.imageFrame}>
+        <ArticleImage
+          uri={article.image_url}
+          style={[
+            styles.image,
+            webTransition,
+            { transform: [{ scale: hovered ? 1.06 : 1 }] },
+          ]}
+        />
         <FavouriteButton
           article={article}
           variant="overlay"
@@ -72,7 +92,11 @@ export const ArticleCard = memo(function ArticleCardView({ article, onPress }: P
             </AppText>
           ) : null}
         </View>
-        <AppText variant="heading" numberOfLines={2}>
+        <AppText
+          variant="heading"
+          numberOfLines={2}
+          color={hovered ? theme.colors.primary : undefined}
+        >
           {title}
         </AppText>
         {summary ? (
@@ -109,7 +133,14 @@ export const ArticleCard = memo(function ArticleCardView({ article, onPress }: P
           <AppText variant="label" color={theme.colors.primary}>
             Read full article
           </AppText>
-          <Icon name="arrow-right" size={theme.iconSize.sm} color={theme.colors.primary} />
+          <View
+            style={[
+              webTransition,
+              { transform: [{ translateX: hovered ? theme.spacing.xs : 0 }] },
+            ]}
+          >
+            <Icon name="arrow-right" size={theme.iconSize.sm} color={theme.colors.primary} />
+          </View>
         </Pressable>
         <ShareButton article={article} />
       </View>
@@ -117,8 +148,19 @@ export const ArticleCard = memo(function ArticleCardView({ article, onPress }: P
   );
 });
 
+
+const webTransition = Platform.select<ViewStyle>({
+  web: {
+    transitionProperty: 'transform, box-shadow, border-color',
+    transitionDuration: '220ms',
+    transitionTimingFunction: 'ease-out',
+  } as ViewStyle,
+  default: {},
+});
+
 const styles = StyleSheet.create({
   card: { flex: 1, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth },
+  imageFrame: { overflow: 'hidden' },
   image: { width: '100%', aspectRatio: 16 / 9 },
   meta: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
   favourite: { position: 'absolute' },
