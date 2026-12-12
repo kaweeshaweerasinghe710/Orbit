@@ -1,7 +1,5 @@
 import React, { useCallback, useLayoutEffect } from 'react';
 import {
-  Alert,
-  Linking,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -27,6 +25,7 @@ import { ArticleImage } from '../components/ArticleImage';
 import { ShareButton } from '../components/ShareButton';
 import type { Article, ArticleSummary } from '../types';
 import { cleanText, formatPublishedDate } from '../utils/articles';
+import { openOriginalArticle } from '../utils/openArticle';
 
 
 export function DetailsScreen({ route, navigation }: DetailsScreenProps) {
@@ -116,13 +115,10 @@ function ArticleContent({ article, refreshing, onRefresh, notice }: ContentProps
   const date = formatPublishedDate(article.published_at);
   const authors = (article.authors ?? []).map(a => a.name).filter(Boolean).join(', ');
 
-  const openOriginal = useCallback(async () => {
-    try {
-      await Linking.openURL(article.url);
-    } catch {
-      Alert.alert("Can't open link", 'No app is available to open this article.');
-    }
-  }, [article.url]);
+  const openOriginal = useCallback(
+    () => openOriginalArticle(article.url),
+    [article.url],
+  );
 
   return (
     <ScrollView

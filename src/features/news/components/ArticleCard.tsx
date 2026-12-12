@@ -5,7 +5,9 @@ import { useTheme } from '../../../theme';
 import type { ArticleSummary } from '../types';
 import { cleanText, formatPublishedDate } from '../utils/articles';
 import { FavouriteButton } from '../../favourites/components/FavouriteButton';
+import { openOriginalArticle } from '../utils/openArticle';
 import { ArticleImage } from './ArticleImage';
+import { ShareButton } from './ShareButton';
 
 type Props = {
   article: ArticleSummary;
@@ -79,6 +81,38 @@ export const ArticleCard = memo(function ArticleCardView({ article, onPress }: P
           </AppText>
         ) : null}
       </View>
+
+      <View
+        style={[
+          styles.footer,
+          {
+            borderTopColor: theme.colors.border,
+            paddingLeft: theme.spacing.lg,
+            paddingRight: theme.spacing.xs,
+          },
+        ]}
+      >
+        <Pressable
+          onPress={() => openOriginalArticle(article.url)}
+          role="link"
+          aria-label={`Read full article on ${article.news_site}`}
+          testID={`read-full-article-${article.id}`}
+          style={({ pressed }) => [
+            styles.readMore,
+            {
+              minHeight: theme.minTouchTarget,
+              gap: theme.spacing.xs,
+              opacity: pressed ? 0.6 : 1,
+            },
+          ]}
+        >
+          <AppText variant="label" color={theme.colors.primary}>
+            Read full article
+          </AppText>
+          <Icon name="arrow-right" size={theme.iconSize.sm} color={theme.colors.primary} />
+        </Pressable>
+        <ShareButton article={article} />
+      </View>
     </Pressable>
   );
 });
@@ -89,4 +123,11 @@ const styles = StyleSheet.create({
   meta: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
   favourite: { position: 'absolute' },
   chip: { flexDirection: 'row', alignItems: 'center', maxWidth: '70%' },
+  footer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  readMore: { flexDirection: 'row', alignItems: 'center' },
 });
