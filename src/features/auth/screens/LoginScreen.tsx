@@ -1,14 +1,20 @@
 import React, { useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { Banner, Button, FormField } from '../../../components';
+import { AppText, Banner, Button, FormField, Icon } from '../../../components';
 import type { AuthStackScreenProps } from '../../../navigation/types';
 import { useAppDispatch } from '../../../store/hooks';
+import { useTheme } from '../../../theme';
 import { AuthLayout } from '../components/AuthLayout';
 import { login } from '../store/authThunks';
 import { LoginFormValues, loginSchema } from '../validation/authSchemas';
 
+
+export const DEMO_CREDENTIALS = { username: 'emilys', password: 'emilyspass' } as const;
+
 export function LoginScreen({ navigation, route }: AuthStackScreenProps<'Login'>) {
+  const theme = useTheme();
   const dispatch = useAppDispatch();
   const [submitError, setSubmitError] = useState<string | null>(null);
   const registeredUsername = route.params?.registeredUsername;
@@ -16,6 +22,7 @@ export function LoginScreen({ navigation, route }: AuthStackScreenProps<'Login'>
   const {
     control,
     handleSubmit,
+    setValue,
     formState: { isSubmitting },
   } = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -32,11 +39,38 @@ export function LoginScreen({ navigation, route }: AuthStackScreenProps<'Login'>
     }
   };
 
+  const fillDemoAccount = () => {
+    setSubmitError(null);
+    setValue('username', DEMO_CREDENTIALS.username, { shouldValidate: true });
+    setValue('password', DEMO_CREDENTIALS.password, { shouldValidate: true });
+  };
+
   return (
     <AuthLayout
-      fullScreen
-      title="Welcome to Orbit"
-      subtitle="Sign in to explore the latest space news."
+      title="Welcome back"
+      subtitle="Sign in to catch up on today's space news."
+      footer={
+        <>
+          <View style={[styles.divider, { gap: theme.spacing.md }]}>
+            <View style={[styles.line, { backgroundColor: theme.colors.border }]} />
+            <AppText variant="caption" muted>
+              New to Orbit?
+            </AppText>
+            <View style={[styles.line, { backgroundColor: theme.colors.border }]} />
+          </View>
+          <Button
+            title="Create an account"
+            icon="user-plus"
+            variant="outline"
+            disabled={isSubmitting}
+            onPress={() => navigation.navigate('Register')}
+            testID="login-register"
+          />
+          <AppText variant="caption" muted style={styles.centerText}>
+            News from Spaceflight News API · Accounts by DummyJSON
+          </AppText>
+        </>
+      }
     >
       {registeredUsername ? (
         <Banner
@@ -80,12 +114,29 @@ export function LoginScreen({ navigation, route }: AuthStackScreenProps<'Login'>
         onPress={handleSubmit(onSubmit)}
         testID="login-submit"
       />
-      <Button
-        title="Create an account"
-        variant="outline"
+      <Pressable
+        onPress={fillDemoAccount}
         disabled={isSubmitting}
-        onPress={() => navigation.navigate('Register')}
-      />
+        role="button"
+        aria-label="Fill in the demo account"
+        testID="login-demo"
+        style={({ pressed }) => [
+          styles.demo,
+          { minHeight: theme.minTouchTarget, gap: theme.spacing.xs, opacity: pressed ? 0.6 : 1 },
+        ]}
+      >
+        <Icon name="zap" size={theme.iconSize.sm} color={theme.colors.primary} />
+        <AppText variant="label" color={theme.colors.primary}>
+          Just exploring? Use the demo account
+        </AppText>
+      </Pressable>
     </AuthLayout>
   );
 }
+
+const styles = StyleSheet.create({
+  demo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
+  divider: { flexDirection: 'row', alignItems: 'center' },
+  line: { flex: 1, height: StyleSheet.hairlineWidth },
+  centerText: { textAlign: 'center' },
+});

@@ -6,19 +6,21 @@ import {
   StyleSheet,
   View,
 } from 'react-native';
-import { AppText, Icon, Screen, ThemeToggleButton } from '../../../components';
+import { AppText, OrbitLogo, Screen, ThemeToggleButton } from '../../../components';
 import { useTheme } from '../../../theme';
 
 type Props = {
   title: string;
   subtitle: string;
   children: React.ReactNode;
-  /** Login hides the header, so it needs the top safe-area inset. */
+
+  footer?: React.ReactNode;
+
   fullScreen?: boolean;
 };
 
-/** Shared scrollable, keyboard-aware layout for the auth forms. */
-export function AuthLayout({ title, subtitle, children, fullScreen }: Props) {
+
+export function AuthLayout({ title, subtitle, children, footer, fullScreen }: Props) {
   const theme = useTheme();
   return (
     <Screen edges={fullScreen ? ['top', 'bottom', 'left', 'right'] : ['bottom', 'left', 'right']}>
@@ -26,25 +28,51 @@ export function AuthLayout({ title, subtitle, children, fullScreen }: Props) {
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
+        {fullScreen ? (
+          // Auth screens have no header, so the theme toggle floats top-right.
+          <View style={[styles.toggle, { top: theme.spacing.sm, right: theme.spacing.sm }]}>
+            <ThemeToggleButton />
+          </View>
+        ) : null}
         <ScrollView
-          contentContainerStyle={[
-            styles.content,
-            { padding: theme.spacing.xl, gap: theme.spacing.lg },
-          ]}
+          contentContainerStyle={[styles.content, { padding: theme.spacing.xl }]}
           keyboardShouldPersistTaps="handled"
         >
-          {/* Caps the form width so it stays readable on tablets. */}
-          <View style={[styles.inner, { gap: theme.spacing.lg }]}>
-            <View style={{ gap: theme.spacing.xs }}>
-              {/* Auth screens have no header, so the theme toggle sits here. */}
-              <View style={styles.brandRow}>
-                <Icon name="globe" size={40} color={theme.colors.primary} />
-                <ThemeToggleButton />
-              </View>
-              <AppText variant="title">{title}</AppText>
-              <AppText muted>{subtitle}</AppText>
+          <View style={[styles.inner, { gap: theme.spacing.xl }]}>
+            <View style={[styles.center, { gap: theme.spacing.sm }]}>
+              <OrbitLogo size={72} />
+              <AppText
+                variant="caption"
+                color={theme.colors.primary}
+                style={[styles.brand, { marginBottom: theme.spacing.xs }]}
+              >
+                ORBIT
+              </AppText>
+              <AppText variant="title" accessibilityRole="header" style={styles.centerText}>
+                {title}
+              </AppText>
+              <AppText muted style={styles.centerText}>
+                {subtitle}
+              </AppText>
             </View>
-            {children}
+
+            <View
+              style={[
+                styles.card,
+                {
+                  backgroundColor: theme.colors.surface,
+                  borderColor: theme.colors.border,
+                  borderRadius: theme.radius.lg,
+                  padding: theme.spacing.xl,
+                  gap: theme.spacing.lg,
+                  shadowColor: theme.colors.shadow,
+                },
+              ]}
+            >
+              {children}
+            </View>
+
+            {footer ? <View style={{ gap: theme.spacing.md }}>{footer}</View> : null}
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -55,10 +83,16 @@ export function AuthLayout({ title, subtitle, children, fullScreen }: Props) {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { flexGrow: 1, justifyContent: 'center', alignItems: 'center' },
-  inner: { width: '100%', maxWidth: 480 },
-  brandRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
+  inner: { width: '100%', maxWidth: 440 },
+  center: { alignItems: 'center' },
+  centerText: { textAlign: 'center' },
+  brand: { letterSpacing: 4, fontWeight: '700' },
+  toggle: { position: 'absolute', zIndex: 1 },
+  card: {
+    borderWidth: StyleSheet.hairlineWidth,
+    shadowOpacity: 0.08,
+    shadowRadius: 16,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 2,
   },
 });
