@@ -14,6 +14,15 @@
       #root {
         display: flex;
       }
+      input:focus,
+      textarea:focus {
+        outline: none;
+      }
+      input:-webkit-autofill,
+      input:-webkit-autofill:hover,
+      input:-webkit-autofill:focus {
+        transition: background-color 600000s 0s, color 600000s 0s;
+      }
     </style>
   </head>
   <body>
