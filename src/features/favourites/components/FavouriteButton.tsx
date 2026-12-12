@@ -24,7 +24,7 @@ export function FavouriteButton({ article, variant = 'plain', style }: Props) {
   }, [dispatch, article]);
 
   // Feather has no filled heart, so state is shown with colour + backdrop.
-  const color = isFavourite ? theme.colors.onPrimary : theme.colors.text;
+  const color = isFavourite ? theme.colors.onFavourite : theme.colors.text;
   const backgroundColor = isFavourite
     ? theme.colors.favourite
     : variant === 'overlay'

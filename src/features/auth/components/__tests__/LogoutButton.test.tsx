@@ -1,5 +1,5 @@
 import React from 'react';
-import { Alert, AlertButton } from 'react-native';
+import { Alert } from 'react-native';
 import ReactTestRenderer from 'react-test-renderer';
 import { Provider } from 'react-redux';
 import { setupStore } from '../../../../store';
@@ -30,41 +30,34 @@ const renderSignedIn = async () => {
       </Provider>,
     );
   });
-  const press = () =>
+  const press = (testID: string) =>
     ReactTestRenderer.act(async () => {
-      renderer.root.findByProps({ testID: 'header-logout' }).props.onPress();
+      renderer.root.findByProps({ testID }).props.onPress();
     });
-  return { store, press };
+  const dialogVisible = () =>
+    renderer.root.findAllByProps({ testID: 'logout-dialog-confirm' }).length > 0;
+  return { store, press, dialogVisible };
 };
 
-/** Presses the dialog button with this label, as the user would. */
-const chooseInAlert = async (spy: jest.SpyInstance, label: string) => {
-  const buttons = spy.mock.calls[0][2] as AlertButton[];
-  await ReactTestRenderer.act(async () => {
-    buttons.find(b => b.text === label)?.onPress?.();
-  });
-};
+it('opens the in-app popup (not a system alert) and stays signed in on Cancel', async () => {
+  const alertSpy = jest.spyOn(Alert, 'alert');
+  const { store, press, dialogVisible } = await renderSignedIn();
+  expect(dialogVisible()).toBe(false);
 
-afterEach(() => {
-  jest.restoreAllMocks();
-});
+  await press('header-logout');
+  expect(dialogVisible()).toBe(true);
+  expect(alertSpy).not.toHaveBeenCalled();
 
-it('asks for confirmation and stays signed in on Cancel', async () => {
-  const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
-  const { store, press } = await renderSignedIn();
-
-  await press();
-  expect(alertSpy).toHaveBeenCalledWith('Log out?', expect.any(String), expect.any(Array));
-
-  await chooseInAlert(alertSpy, 'Cancel');
+  await press('logout-dialog-cancel');
+  expect(dialogVisible()).toBe(false);
   expect(selectAuthStatus(store.getState())).toBe('authenticated');
+  alertSpy.mockRestore();
 });
 
-it('logs out after the user confirms', async () => {
-  const alertSpy = jest.spyOn(Alert, 'alert').mockImplementation(() => {});
+it('logs out after confirming in the popup', async () => {
   const { store, press } = await renderSignedIn();
 
-  await press();
-  await chooseInAlert(alertSpy, 'Log out');
+  await press('header-logout');
+  await press('logout-dialog-confirm');
   expect(selectAuthStatus(store.getState())).toBe('unauthenticated');
 });
