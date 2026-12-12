@@ -14,7 +14,7 @@ import { Icon, IconName } from './Icon';
 type Props = {
   title: string;
   onPress: () => void;
-  variant?: 'primary' | 'outline';
+  variant?: 'primary' | 'outline' | 'danger';
   icon?: IconName;
   loading?: boolean;
   disabled?: boolean;
@@ -33,8 +33,13 @@ export function Button({
   testID,
 }: Props) {
   const theme = useTheme();
-  const isPrimary = variant === 'primary';
-  const fg = isPrimary ? theme.colors.onPrimary : theme.colors.primary;
+  const filled = variant !== 'outline';
+  const accent = variant === 'danger' ? theme.colors.danger : theme.colors.primary;
+  const fg = !filled
+    ? accent
+    : variant === 'danger'
+    ? theme.colors.onDanger
+    : theme.colors.onPrimary;
   const inactive = disabled || loading;
 
   return (
@@ -51,8 +56,8 @@ export function Button({
           minHeight: theme.minTouchTarget,
           paddingHorizontal: theme.spacing.xl,
           borderRadius: theme.radius.md,
-          backgroundColor: isPrimary ? theme.colors.primary : 'transparent',
-          borderColor: theme.colors.primary,
+          backgroundColor: filled ? accent : 'transparent',
+          borderColor: accent,
           opacity: inactive ? 0.6 : pressed ? 0.85 : 1,
         },
         style,
