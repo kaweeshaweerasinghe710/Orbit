@@ -84,8 +84,10 @@ export function TextField({
             onPress={() => setHidden(h => !h)}
             accessibilityRole="button"
             accessibilityLabel={hidden ? 'Show password' : 'Hide password'}
-            hitSlop={theme.spacing.md}
-            style={styles.toggle}
+            style={[
+              styles.toggle,
+              { width: theme.minTouchTarget, height: theme.minTouchTarget },
+            ]}
           >
             <Icon
               name={hidden ? 'eye' : 'eye-off'}
@@ -111,5 +113,6 @@ export function TextField({
 const styles = StyleSheet.create({
   field: { flexDirection: 'row', alignItems: 'center', borderWidth: 1 },
   input: { flex: 1, paddingVertical: 0 },
-  toggle: { minWidth: 32, alignItems: 'center' },
+  // Full 48dp target, not just the icon.
+  toggle: { alignItems: 'center', justifyContent: 'center' },
 });

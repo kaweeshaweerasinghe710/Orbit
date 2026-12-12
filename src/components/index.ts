@@ -11,3 +11,5 @@ export { TextField } from './TextField';
 export type { TextFieldProps } from './TextField';
 export { ThemeToggleButton } from './ThemeToggleButton';
 export { ConfirmDialog } from './ConfirmDialog';
+export { OrbitLogo } from './OrbitLogo';
+export { SplashScreen } from './SplashScreen';
