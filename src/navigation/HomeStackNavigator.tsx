@@ -1,5 +1,7 @@
 import React from 'react';
+import { StyleSheet, View } from 'react-native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { ThemeToggleButton } from '../components';
 import { HeaderGreeting } from '../features/auth/components/HeaderGreeting';
 import { DetailsScreen } from '../features/news/screens/DetailsScreen';
 import { HomeScreen } from '../features/news/screens/HomeScreen';
@@ -7,7 +9,12 @@ import type { HomeStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<HomeStackParamList>();
 
-const renderHeaderGreeting = () => <HeaderGreeting />;
+const renderHomeHeaderRight = () => (
+  <View style={styles.headerRight}>
+    <ThemeToggleButton />
+    <HeaderGreeting />
+  </View>
+);
 
 export function HomeStackNavigator() {
   return (
@@ -15,7 +22,7 @@ export function HomeStackNavigator() {
       <Stack.Screen
         name="Home"
         component={HomeScreen}
-        options={{ title: 'Orbit', headerRight: renderHeaderGreeting }}
+        options={{ title: 'Orbit', headerRight: renderHomeHeaderRight }}
       />
       <Stack.Screen
         name="Details"
@@ -25,3 +32,7 @@ export function HomeStackNavigator() {
     </Stack.Navigator>
   );
 }
+
+const styles = StyleSheet.create({
+  headerRight: { flexDirection: 'row', alignItems: 'center' },
+});
