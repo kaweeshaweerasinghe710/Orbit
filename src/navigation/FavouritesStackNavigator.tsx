@@ -15,7 +15,7 @@ export function FavouritesStackNavigator() {
       <Stack.Screen
         name="Favourites"
         component={FavouritesScreen}
-        options={{ headerRight: renderThemeToggle }}
+        options={{ title: 'Favourites', headerRight: renderThemeToggle }}
       />
       <Stack.Screen
         name="Details"

@@ -8,6 +8,7 @@ import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { useTheme } from '../theme';
 import { AuthNavigator } from './AuthNavigator';
 import { MainTabNavigator } from './MainTabNavigator';
+import { formatDocumentTitle, linking } from './linking';
 import { toNavigationTheme } from './navigationTheme';
 import type { RootStackParamList } from './types';
 
@@ -37,7 +38,11 @@ export function RootNavigator() {
   }
 
   return (
-    <NavigationContainer theme={navigationTheme}>
+    <NavigationContainer
+      theme={navigationTheme}
+      linking={linking}
+      documentTitle={{ formatter: formatDocumentTitle }}
+    >
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         {status === 'authenticated' ? (
           <Stack.Screen name="Main" component={MainTabNavigator} />
