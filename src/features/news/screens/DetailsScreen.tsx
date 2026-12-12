@@ -1,7 +1,5 @@
 import React, { useCallback, useLayoutEffect } from 'react';
 import {
-  Alert,
-  Linking,
   RefreshControl,
   ScrollView,
   StyleSheet,
@@ -24,10 +22,12 @@ import { useAppSelector } from '../../../store/hooks';
 import { useTheme } from '../../../theme';
 import { useGetArticleByIdQuery } from '../api/newsApi';
 import { ArticleImage } from '../components/ArticleImage';
+import { ShareButton } from '../components/ShareButton';
 import type { Article, ArticleSummary } from '../types';
 import { cleanText, formatPublishedDate } from '../utils/articles';
+import { openOriginalArticle } from '../utils/openArticle';
 
-/** Details receives only the ID and loads its own data. */
+
 export function DetailsScreen({ route, navigation }: DetailsScreenProps) {
   const { id } = route.params;
   const { data, error, isLoading, isError, isFetching, refetch } =
@@ -40,10 +40,17 @@ export function DetailsScreen({ route, navigation }: DetailsScreenProps) {
   const showingSavedCopy = !data && isError && !notFound && saved !== undefined;
   const article: DisplayArticle | undefined = data ?? (showingSavedCopy ? saved : undefined);
 
-  // The favourite toggle lives in the header once there is something to show
+  // Share + favourite live in the header once there is something to show
   useLayoutEffect(() => {
     navigation.setOptions({
-      headerRight: article ? () => <FavouriteButton article={article} /> : undefined,
+      headerRight: article
+        ? () => (
+            <View style={styles.headerActions}>
+              <ShareButton article={article} />
+              <FavouriteButton article={article} />
+            </View>
+          )
+        : undefined,
     });
   }, [navigation, article]);
 
@@ -97,7 +104,7 @@ type ContentProps = {
   article: DisplayArticle;
   refreshing: boolean;
   onRefresh: () => void;
-  //Shown above the content, e.g. when displaying the offline copy
+  //Shown above the content
   notice?: string;
 };
 
@@ -108,13 +115,10 @@ function ArticleContent({ article, refreshing, onRefresh, notice }: ContentProps
   const date = formatPublishedDate(article.published_at);
   const authors = (article.authors ?? []).map(a => a.name).filter(Boolean).join(', ');
 
-  const openOriginal = useCallback(async () => {
-    try {
-      await Linking.openURL(article.url);
-    } catch {
-      Alert.alert("Can't open link", 'No app is available to open this article.');
-    }
-  }, [article.url]);
+  const openOriginal = useCallback(
+    () => openOriginalArticle(article.url),
+    [article.url],
+  );
 
   return (
     <ScrollView
@@ -188,4 +192,5 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
   divider: { height: StyleSheet.hairlineWidth },
   center: { textAlign: 'center' },
+  headerActions: { flexDirection: 'row', alignItems: 'center' },
 });
