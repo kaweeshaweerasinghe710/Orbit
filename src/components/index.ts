@@ -13,3 +13,4 @@ export { ThemeToggleButton } from './ThemeToggleButton';
 export { ConfirmDialog } from './ConfirmDialog';
 export { OrbitLogo } from './OrbitLogo';
 export { SplashScreen } from './SplashScreen';
+export { Starfield } from './Starfield';
