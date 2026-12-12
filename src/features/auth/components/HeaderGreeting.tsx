@@ -6,7 +6,7 @@ import { useTheme } from '../../../theme';
 import { selectCurrentUser } from '../store/authSlice';
 import { Avatar } from './Avatar';
 
-/** "Hi, Emily" + avatar, shown in the Home header. */
+
 export function HeaderGreeting() {
   const theme = useTheme();
   const user = useAppSelector(selectCurrentUser);
