@@ -3,6 +3,8 @@ import { setupListeners } from '@reduxjs/toolkit/query';
 import { authReducer } from '../features/auth/store/authSlice';
 import { registerFavouritesListeners } from '../features/favourites/store/favouritesListeners';
 import { favouritesReducer } from '../features/favourites/store/favouritesSlice';
+import { registerProfileListeners } from '../features/profile/store/profileListeners';
+import { profileReducer } from '../features/profile/store/profileSlice';
 import { dummyJsonApi } from '../services/api/dummyJsonApi';
 import { spaceflightApi } from '../services/api/spaceflightApi';
 import { listenerMiddleware, startAppListening } from './listenerMiddleware';
@@ -10,6 +12,7 @@ import { listenerMiddleware, startAppListening } from './listenerMiddleware';
 const rootReducer = combineReducers({
   auth: authReducer,
   favourites: favouritesReducer,
+  profile: profileReducer,
   [spaceflightApi.reducerPath]: spaceflightApi.reducer,
   [dummyJsonApi.reducerPath]: dummyJsonApi.reducer,
 });
@@ -31,6 +34,7 @@ export function setupStore(preloadedState?: Partial<RootState>) {
 
 // Feature side effects registered once for the app's lifetime
 registerFavouritesListeners(startAppListening);
+registerProfileListeners(startAppListening);
 
 export const store = setupStore();
 
