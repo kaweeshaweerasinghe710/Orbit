@@ -40,7 +40,7 @@ export const ArticleCard = memo(function ArticleCardView({ article, onPress }: P
           backgroundColor: theme.colors.surface,
           borderColor: hovered ? theme.colors.primary : theme.colors.border,
           borderRadius: theme.radius.lg,
-          shadowColor: hovered ? theme.colors.primary : '#000',
+          shadowColor: hovered ? theme.colors.primary : theme.colors.shadow,
           shadowOpacity: hovered ? 0.3 : theme.dark ? 0.35 : 0.08,
           shadowRadius: hovered ? 24 : 8,
           shadowOffset: { width: 0, height: hovered ? 12 : 2 },

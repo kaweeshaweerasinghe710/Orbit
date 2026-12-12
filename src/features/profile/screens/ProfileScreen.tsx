@@ -1,11 +1,11 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { AppText, Button, Icon, IconName, Screen } from '../../../components';
 import { Avatar } from '../../auth/components/Avatar';
 import { selectCurrentUser } from '../../auth/store/authSlice';
-import { logout } from '../../auth/store/authThunks';
+import { useLogoutConfirmation } from '../../auth/hooks/useLogoutConfirmation';
 import type { MainTabScreenProps } from '../../../navigation/types';
-import { useAppDispatch, useAppSelector } from '../../../store/hooks';
+import { useAppSelector } from '../../../store/hooks';
 import { useTheme } from '../../../theme';
 import { DisplayNameEditor } from '../components/DisplayNameEditor';
 import { selectDisplayName } from '../store/profileSlice';
@@ -27,20 +27,13 @@ function InfoRow({ icon, label, value }: { icon: IconName; label: string; value:
 
 export function ProfileScreen(_props: MainTabScreenProps<'ProfileTab'>) {
   const theme = useTheme();
-  const dispatch = useAppDispatch();
   const user = useAppSelector(selectCurrentUser);
   const displayName = useAppSelector(selectDisplayName);
-  const [loggingOut, setLoggingOut] = useState(false);
+  const { requestLogout, dialog: logoutDialog } = useLogoutConfirmation();
 
   if (!user) {
     return null;
   }
-
-  const onLogout = async () => {
-    setLoggingOut(true);
-    await dispatch(logout());
-    // The navigator unmounts this screen once the session is cleared.
-  };
 
   return (
     <Screen>
@@ -76,11 +69,11 @@ export function ProfileScreen(_props: MainTabScreenProps<'ProfileTab'>) {
           title="Log out"
           icon="log-out"
           variant="outline"
-          loading={loggingOut}
-          onPress={onLogout}
+          onPress={requestLogout}
           testID="logout-button"
         />
       </ScrollView>
+      {logoutDialog}
     </Screen>
   );
 }
