@@ -28,6 +28,13 @@ export const newsApi = spaceflightApi.injectEndpoints({
       providesTags: [{ type: 'Article', id: 'LIST' }],
     }),
 
+    getLatestArticles: builder.query<ArticlesPage, number>({
+      query: limit => ({
+        url: 'articles/',
+        params: { limit, ordering: '-published_at' },
+      }),
+    }),
+
     // Details screen: fetched by ID so it never depends on list data
     getArticleById: builder.query<Article, number>({
       query: id => `articles/${id}/`,
@@ -36,4 +43,8 @@ export const newsApi = spaceflightApi.injectEndpoints({
   }),
 });
 
-export const { useGetArticlesInfiniteQuery, useGetArticleByIdQuery } = newsApi;
+export const {
+  useGetArticlesInfiniteQuery,
+  useGetArticleByIdQuery,
+  useGetLatestArticlesQuery,
+} = newsApi;
