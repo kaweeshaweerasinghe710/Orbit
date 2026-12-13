@@ -1,14 +1,18 @@
 import React, { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import { Banner, Button, FormField } from '../../../components';
+import { AppText, Banner, Button, FormField } from '../../../components';
 import type { AuthStackScreenProps } from '../../../navigation/types';
 import { useAppDispatch } from '../../../store/hooks';
+import { useTheme } from '../../../theme';
 import { AuthLayout } from '../components/AuthLayout';
 import { login } from '../store/authThunks';
 import { LoginFormValues, loginSchema } from '../validation/authSchemas';
 
+
 export function LoginScreen({ navigation, route }: AuthStackScreenProps<'Login'>) {
+  const theme = useTheme();
   const dispatch = useAppDispatch();
   const [submitError, setSubmitError] = useState<string | null>(null);
   const registeredUsername = route.params?.registeredUsername;
@@ -32,11 +36,30 @@ export function LoginScreen({ navigation, route }: AuthStackScreenProps<'Login'>
     }
   };
 
+
   return (
     <AuthLayout
-      fullScreen
-      title="Welcome to Orbit"
-      subtitle="Sign in to explore the latest space news."
+      title="Welcome back"
+      subtitle="Sign in to catch up on today's space news."
+      footer={
+        <>
+          <View style={[styles.divider, { gap: theme.spacing.md }]}>
+            <View style={[styles.line, { backgroundColor: theme.colors.border }]} />
+            <AppText variant="caption" muted>
+              New to Orbit?
+            </AppText>
+            <View style={[styles.line, { backgroundColor: theme.colors.border }]} />
+          </View>
+          <Button
+            title="Create an account"
+            icon="user-plus"
+            variant="outline"
+            disabled={isSubmitting}
+            onPress={() => navigation.navigate('Register')}
+            testID="login-register"
+          />
+        </>
+      }
     >
       {registeredUsername ? (
         <Banner
@@ -80,12 +103,11 @@ export function LoginScreen({ navigation, route }: AuthStackScreenProps<'Login'>
         onPress={handleSubmit(onSubmit)}
         testID="login-submit"
       />
-      <Button
-        title="Create an account"
-        variant="outline"
-        disabled={isSubmitting}
-        onPress={() => navigation.navigate('Register')}
-      />
     </AuthLayout>
   );
 }
+
+const styles = StyleSheet.create({
+  divider: { flexDirection: 'row', alignItems: 'center' },
+  line: { flex: 1, height: StyleSheet.hairlineWidth },
+});

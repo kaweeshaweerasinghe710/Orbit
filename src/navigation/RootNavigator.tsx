@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import React, { useEffect, useMemo, useState } from 'react';
+import { SplashScreen } from '../components';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { selectAuthStatus } from '../features/auth/store/authSlice';
@@ -8,38 +8,41 @@ import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { useTheme } from '../theme';
 import { AuthNavigator } from './AuthNavigator';
 import { MainTabNavigator } from './MainTabNavigator';
+import { formatDocumentTitle, linking } from './linking';
 import { toNavigationTheme } from './navigationTheme';
 import type { RootStackParamList } from './types';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
-/**
- * Auth flow: only one branch is ever mounted. Signing in or out swaps the
- * whole tree, so the user can't navigate "back" into the other flow.
- */
+export const SPLASH_MIN_MS = 900;
+
+
 export function RootNavigator() {
   const theme = useTheme();
   const dispatch = useAppDispatch();
   const navigationTheme = useMemo(() => toNavigationTheme(theme), [theme]);
   const status = useAppSelector(selectAuthStatus);
 
+  // Keep the splash up briefly even when restoring is instant, so it
+  // reads as a launch screen rather than a flicker.
+  const [minSplashDone, setMinSplashDone] = useState(false);
+
   useEffect(() => {
     dispatch(restoreSession());
+    const timer = setTimeout(() => setMinSplashDone(true), SPLASH_MIN_MS);
+    return () => clearTimeout(timer);
   }, [dispatch]);
 
-  if (status === 'restoring') {
-    return (
-      <View
-        style={[styles.splash, { backgroundColor: theme.colors.background }]}
-        accessibilityLabel="Loading"
-      >
-        <ActivityIndicator size="large" color={theme.colors.primary} />
-      </View>
-    );
+  if (status === 'restoring' || !minSplashDone) {
+    return <SplashScreen />;
   }
 
   return (
-    <NavigationContainer theme={navigationTheme}>
+    <NavigationContainer
+      theme={navigationTheme}
+      linking={linking}
+      documentTitle={{ formatter: formatDocumentTitle }}
+    >
       <Stack.Navigator screenOptions={{ headerShown: false }}>
         {status === 'authenticated' ? (
           <Stack.Screen name="Main" component={MainTabNavigator} />
@@ -54,7 +57,3 @@ export function RootNavigator() {
     </NavigationContainer>
   );
 }
-
-const styles = StyleSheet.create({
-  splash: { flex: 1, alignItems: 'center', justifyContent: 'center' },
-});
